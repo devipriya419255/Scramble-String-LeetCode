@@ -1,0 +1,35 @@
+#include <stdbool.h>
+#include <string.h>
+
+bool isScramble(char * s1, char * s2) {
+    int n = strlen(s1);
+    if (n != strlen(s2)) return false;
+
+    bool dp[n + 1][n][n];
+    memset(dp, false, sizeof(dp));
+
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            dp[1][i][j] = (s1[i] == s2[j]);
+        }
+    }
+
+    for (int len = 2; len <= n; len++) {
+        for (int i = 0; i <= n - len; i++) {
+            for (int j = 0; j <= n - len; j++) {
+                for (int k = 1; k < len; k++) {
+                    if (dp[k][i][j] && dp[len - k][i + k][j + k]) {
+                        dp[len][i][j] = true;
+                        break;
+                    }
+                    if (dp[k][i][j + len - k] && dp[len - k][i + k][j]) {
+                        dp[len][i][j] = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    return dp[n][0][0];
+}
